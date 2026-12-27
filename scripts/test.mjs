@@ -10,6 +10,7 @@ const {
   rows,
   last: latest,
   ranked,
+  rankingValue,
   delta,
   bankID,
 } = await import('../src/data.js');
@@ -142,6 +143,17 @@ test('Маркеры не заполняют пропуски и сохраня�
   assert.deepEqual(markerIndices([null, 1, 2, null, 0, 6, 1, null], 2), [1, 5, 6]);
   assert.deepEqual(markerIndices([null, 0], 4), [1]);
   assert.deepEqual(markerIndices([null], 1), []);
+});
+test('Рейтинг использует миллиарды тенге для всех сумм и сохраняет проценты', () => {
+  const leader = ranked(last, 'a')[0];
+  assert.equal(rankingValue(val(last, 'a', leader), 'a', 2).replace(/\s/g, ''), '22448,79');
+  assert.equal(rankingValue(175000, 'p', 3), '0,175');
+  assert.equal(rankingValue(-1250000, 'm', 2), '−1,25');
+  assert.equal(rankingValue(0, 'n', 1), '0,0%');
+  assert.equal(rankingValue(null, 'j', 2), '—');
+  for (const [k, m] of Object.entries(metrics)) {
+    assert.equal(rankingValue(m.ratio ? 4.12 : 4120000, k, 2), m.ratio ? '4,12%' : '4,12');
+  }
 });
 test('Точность отображения не меняет числа', () => {
   assert.equal(rounded(0, 0), '0');

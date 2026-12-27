@@ -491,8 +491,8 @@ function App() {
   function pick(b, dt = t) {
     go(1, { b, t: dt });
   }
-  function info(key, bk = focus) {
-    setDetail({ k: key, b: bk });
+  function info(key, bk = focus, valueLabel) {
+    setDetail({ k: key, b: bk, valueLabel });
     open('info');
   }
   function changeMetric(key) {

@@ -42,6 +42,8 @@ import {
   isCustom,
   countBanks,
   unitFor,
+  rankingAmountUnit,
+  rankingValue,
   share,
   ranked,
   available,
@@ -412,7 +414,7 @@ export function Ranking({
   title = 'Рейтинг банков',
   onInfo,
 }) {
-  const { num, cash } = useFormat();
+  const { digits } = useFormat();
   const [limit, setLimit] = useState(8),
     [sort, dir] = order;
   const ordered = (bankList || available(t).map(bankID)).slice().sort((a, b) => {
@@ -421,7 +423,6 @@ export function Ranking({
     return av == null ? (bv == null ? 0 : 1) : bv == null ? -1 : dir * (av - bv);
   });
   const visible = ordered.filter((b) => matches(b, q));
-  const units = columns.map((k) => unitFor(val(t, k), k));
   return (
     <section className="panel ranking">
       <div className="panelhead">
@@ -436,11 +437,11 @@ export function Ranking({
             <tr>
               {showRanks && <th>№</th>}
               <th>Банк</th>
-              {columns.map((key, i) => (
+              {columns.map((key) => (
                 <th key={key} aria-sort={sort !== key ? 'none' : dir === -1 ? 'descending' : 'ascending'}>
                   <button onClick={() => setOrder([key, sort === key ? -dir : -1])}>
                     {key === 'j' ? 'Кредиты' : key === 'p' ? 'Прибыль' : metrics[key].label}
-                    {!metrics[key].ratio && <small>, {units[i][1]}</small>}
+                    {!metrics[key].ratio && <small>, {rankingAmountUnit}</small>}
                     {key !== sort ? (
                       <ArrowUpDown size={12} />
                     ) : dir === -1 ? (
@@ -470,19 +471,21 @@ export function Ranking({
                     {name(b)}
                   </button>
                 </td>
-                {columns.map((key, j) => {
+                {columns.map((key) => {
                   const a = val(t, key, b);
+                  const text = rankingValue(a, key, digits(key));
+                  const label = a == null || metrics[key].ratio ? text : text + ' ' + rankingAmountUnit;
                   return (
                     <td key={key}>
                       <button
-                        title={cash(a, key) + ' · Как рассчитано'}
+                        title={label + ' · Как рассчитано'}
                         onClick={(e) => {
                           e.stopPropagation();
-                          onInfo(key, b);
+                          onInfo(key, b, label);
                         }}
                         className={(key === sort ? 'bold ' : '') + (a < 0 ? 'bad' : '')}
                       >
-                        {a == null ? '—' : num(a / units[j][0], key) + (metrics[key].ratio ? '%' : '')}
+                        {text}
                       </button>
                     </td>
                   );
@@ -505,7 +508,7 @@ export function Ranking({
     </section>
   );
 }
-export function Detail({ t, k, b, sourceClick }) {
+export function Detail({ t, k, b, sourceClick, valueLabel }) {
   const { cash, pct, num } = useFormat();
   let { val: v, n, total, matched, x, y } = stat(t, k, b),
     m = metrics[k];
@@ -515,7 +518,7 @@ export function Detail({ t, k, b, sourceClick }) {
       <div className="note">
         {name(b)} · {date(t)}
       </div>
-      <h1>{cash(v, k)}</h1>
+      <h1>{valueLabel ?? cash(v, k)}</h1>
       <p>{m.formula}</p>
       {n > 0 && m.ratio && (
         <p className="math">

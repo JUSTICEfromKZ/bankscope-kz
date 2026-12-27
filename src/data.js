@@ -333,6 +333,12 @@ export function rounded(x, n) {
   return fmt(x, n);
 }
 export const sign = (x, n = 2) => (x == null ? '—' : (x >= 0.5 * 10 ** -n ? '+' : '') + rounded(x, n));
+// Source amounts are in thousands of tenge. Keep a fixed scale across all banks and dates.
+export const rankingAmountUnit = 'млрд ₸';
+export function rankingValue(x, k, digits) {
+  if (x == null || !Number.isFinite(x)) return '—';
+  return metrics[k].ratio ? rounded(x, digits) + '%' : rounded(x / 1e6, digits);
+}
 export const unitFor = (x, k) =>
   metrics[k].ratio
     ? [1, '%']
