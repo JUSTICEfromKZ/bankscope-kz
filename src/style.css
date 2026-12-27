@@ -745,6 +745,76 @@ footer {
 .scroller {
   overflow: auto;
   max-width: 100%;
+  isolation: isolate;
+  scroll-padding-top: 48px;
+}
+
+@media screen {
+  .scroller table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .scroller :is(th, td) {
+    border-top: 1px solid var(--line);
+  }
+  .scroller th {
+    position: sticky;
+    top: var(--header-inset, 0px);
+    background: var(--light);
+    z-index: 2;
+    box-shadow: 0 1px var(--line);
+  }
+  :is(.ranking, .report) .scroller tr > :nth-child(2),
+  .comparetable .scroller tr > :first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    border-right: 1px solid var(--line);
+  }
+  :is(.ranking, .report) .scroller thead th:nth-child(2),
+  .comparetable .scroller thead th:first-child {
+    z-index: 3;
+  }
+  :is(.ranking, .report) .scroller td:nth-child(2),
+  .comparetable .scroller td:first-child {
+    background: var(--card);
+  }
+  :is(.ranking, .report) .scroller tbody tr:hover td:nth-child(2),
+  .comparetable .scroller tbody tr:hover td:first-child {
+    background: var(--light);
+  }
+  .comparetable .scroller .selected td:first-child {
+    background: var(--tint);
+  }
+  .scroller :is(th, td):has(> button:hover) {
+    background: var(--tint);
+  }
+  .report .scroller :is(th, td):nth-child(2) {
+    text-align: left;
+  }
+}
+@media screen and (max-width: 760px) {
+  .report .scroller :is(th, td):nth-child(2) {
+    min-width: clamp(108px, 31vw, 142px);
+    max-width: min(38vw, 160px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: 6px 9px;
+    font-weight: 550;
+  }
+  .report .scroller :is(th, td) {
+    padding-inline: 10px;
+  }
+  .report .scroller :is(th, td):first-child {
+    padding-inline: 6px;
+  }
+  .report .scroller th:nth-child(n + 3) {
+    min-width: clamp(110px, 32vw, 145px);
+    max-width: min(46vw, 190px);
+    white-space: normal;
+    padding-block: 7px;
+    line-height: 1.25;
+  }
 }
 table {
   border-collapse: collapse;
@@ -861,6 +931,29 @@ footer div {
 footer div {
   gap: 8px;
 }
+.latest-date {
+  text-align: left;
+  gap: 6px;
+  line-height: 1.45;
+  padding-block: 5px;
+}
+.latest-date time {
+  font-weight: 600;
+  color: var(--dim);
+  white-space: nowrap;
+}
+@media screen and (max-width: 760px) {
+  footer {
+    font-size: 12px;
+  }
+  .latest-date {
+    text-wrap: balance;
+    align-items: flex-start;
+  }
+  .latest-date svg {
+    margin-top: 1px;
+  }
+}
 footer button:hover {
   color: var(--accent);
 }
@@ -891,8 +984,7 @@ footer button:hover {
 .coverage {
   text-align: left;
 }
-.summaries,
-.counts {
+.summaries {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
@@ -903,8 +995,7 @@ footer button:hover {
   margin-top: 5px;
 }
 .summaries > *,
-.duo > *,
-.counts > div {
+.duo > * {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -915,7 +1006,6 @@ footer button:hover {
   text-align: left;
 }
 .summaries strong,
-.counts b,
 .duo b {
   font-size: 20px;
   color: var(--ink);
@@ -1019,6 +1109,7 @@ footer button:hover {
 }
 .report .scroller {
   max-height: 510px;
+  max-height: min(510px, max(210px, calc(100svh - 100px - env(safe-area-inset-bottom))));
 }
 .report td {
   height: 40px;
@@ -1117,9 +1208,11 @@ dialog.wide {
 .notebox svg {
   flex: none;
   width: 18px;
+  height: 20px;
 }
 .notebox p {
-  margin: 4px 0 0;
+  margin: 0;
+  color: var(--dim);
 }
 .metaRow b {
   margin-right: 12px;
@@ -1640,9 +1733,18 @@ dialog.wide {
   .ranking > .panelhead {
     padding: 14px;
   }
+  .ranking .panelhead {
+    flex-wrap: wrap;
+  }
   .ranking .search {
-    max-width: 126px;
-    font-size: 12px;
+    flex: 1 1 146px;
+    max-width: none;
+    gap: 6px;
+    padding: 0 9px;
+    height: 40px;
+  }
+  .ranking .search input::placeholder {
+    font-size: 14px;
   }
   .ranking h2 {
     font-size: 15px;
@@ -1766,9 +1868,6 @@ dialog.wide {
   }
   .tilerow {
     gap: 3px;
-  }
-  .ranking .search {
-    max-width: 112px;
   }
 }
 @media print {
@@ -2034,19 +2133,6 @@ dialog.wide {
   }
   .bars button {
     grid-template-columns: 135px 1fr 125px;
-  }
-  .ranking tr > :nth-child(2),
-  .comparetable tr > :first-child,
-  .report tr > :nth-child(2) {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-  }
-  .scroller td {
-    background: var(--card);
-  }
-  .scroller .selected td {
-    background: var(--tint);
   }
   .comparetable tr > :first-child {
     max-width: 141px;
@@ -2425,11 +2511,34 @@ dialog.wide {
   }
 }
 
+/* Keep touch scrolling in both axes, without double-tap or pinch scaling. */
+@media screen and (any-pointer: coarse), screen and (max-width: 940px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html,
+  body,
+  dialog,
+  .scroller,
+  .picklist,
+  .tabs {
+    touch-action: pan-x pan-y;
+  }
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .search {
+    min-height: 40px;
+  }
+}
 /* A control owns the entire painted surface, including table-cell padding. */
 button,
 .native,
 .search {
-  touch-action: manipulation;
+  touch-action: pan-x pan-y;
   -webkit-tap-highlight-color: transparent;
 }
 button svg,
@@ -2460,18 +2569,13 @@ button svg * {
 .search:focus-within {
   box-shadow: 0 0 0 3px var(--tint);
 }
-.ranking :is(td, th):has(> button),
-.comparetable :is(td, th):has(> button) {
+:where(.ranking, .comparetable) :where(td, th):has(> button) {
   position: relative;
 }
 :is(.ranking, .comparetable) :is(td, th) > button::after {
   content: '';
   position: absolute;
   inset: 0;
-}
-.ranking :is(td, th):has(button:hover),
-.comparetable :is(td, th):has(button:hover) {
-  background: var(--tint);
 }
 nav {
   gap: clamp(3px, 1vw, 18px);
@@ -3032,16 +3136,6 @@ button.riskgrid:hover {
   }
   .period {
     margin: 0 0 9px;
-  }
-  .ranking tr > :nth-child(2):has(button),
-  .comparetable tr > :first-child:has(button) {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-  }
-  .ranking td:nth-child(2),
-  .comparetable td:first-child {
-    background: var(--card);
   }
   .attribution {
     gap: 6px;

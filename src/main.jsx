@@ -29,6 +29,7 @@ import {
   metrics,
   ids,
   version,
+  appVersion,
   sections,
   dates,
   rows,
@@ -63,6 +64,7 @@ import {
   Tiles,
   Mark,
   Ranking,
+  TableScroll,
   Detail,
   Original,
   About,
@@ -281,7 +283,7 @@ function CompareTable({ t, banks, keys, k, select, pick, info }) {
       <div className="panelhead">
         <h2>Ключевые показатели</h2>
       </div>
-      <div className="scroller">
+      <TableScroll label="Ключевые показатели">
         <table>
           <thead>
             <tr>
@@ -311,7 +313,7 @@ function CompareTable({ t, banks, keys, k, select, pick, info }) {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
     </section>
   );
 }
@@ -429,7 +431,7 @@ function Report({ st, update, open, result, grid, shareLink, local }) {
           </h2>
           <span className="hint">Суммы в млн ₸</span>
         </div>
-        <div className="scroller">
+        <TableScroll label="Предпросмотр отчёта">
           <table>
             <thead>
               <tr>
@@ -448,7 +450,7 @@ function Report({ st, update, open, result, grid, shareLink, local }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableScroll>
         {result.length > 100 && (
           <p className="note">Показано 100 строк. В Excel и CSV войдут все строки.</p>
         )}
@@ -834,7 +836,7 @@ function App() {
                 </span>
               ))}
           <br />
-          Данные на {date(t, 'num')} · Версия {version}
+          Данные на {date(t, 'num')} · Версия {appVersion}
         </div>
         <footer>
           <div className="attribution">
@@ -846,9 +848,15 @@ function App() {
               Автор проекта <b>{author}</b>
             </span>
           </div>
-          <button onClick={() => open('about')}>
-            <Database size={14} /> {versionedShare ? 'Локальная версия · по' : 'Данные по'}{' '}
-            {date(last, 'num')}
+          <button className="latest-date" onClick={() => open('about')}>
+            <Database size={15} />
+            <span>
+              {location.protocol === 'file:'
+                ? 'Последняя отчётная дата в этой копии'
+                : 'Последняя отчётная дата на сайте Нацбанка'}
+              {' — '}
+              <time dateTime={dates[last]}>{date(last, 'num')}</time>
+            </span>
           </button>
         </footer>
       </main>
@@ -1029,6 +1037,15 @@ class Boundary extends React.Component {
     ) : (
       this.props.children
     );
+  }
+}
+// Mobile Safari may allow pinch gestures even with a fixed viewport.
+if (navigator.maxTouchPoints > 0) {
+  const preventScale = (event) => {
+    if (event.cancelable) event.preventDefault();
+  };
+  for (const type of ['gesturestart', 'gesturechange']) {
+    document.addEventListener(type, preventScale, { passive: false });
   }
 }
 createRoot(document.getElementById('root')).render(

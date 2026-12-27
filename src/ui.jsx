@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -17,9 +17,8 @@ import {
 } from 'lucide-react';
 import {
   metrics,
-  file,
   latestSource,
-  version,
+  appVersion,
   headers,
   rows,
   ids,
@@ -32,7 +31,6 @@ import {
   last,
   base,
   range,
-  fmt,
   val,
   rawInfo,
   stat,
@@ -179,6 +177,52 @@ export function Mark({ b }) {
     </span>
   );
 }
+// A horizontal overflow container owns the sticky cells. Account for the part of
+// that container above the viewport when the page itself is scrolled.
+export function TableScroll({ children, label, className = '' }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const panel = ref.current;
+    const head = panel.querySelector('thead');
+    const viewport = window.visualViewport;
+    let previous = -1;
+    function alignHeader() {
+      const { top, height } = panel.getBoundingClientRect();
+      const hidden = (viewport?.offsetTop || 0) - top;
+      const inset = hidden > 0 ? Math.max(0, Math.min(hidden, height - head.offsetHeight)) : 0;
+      if (inset !== previous) {
+        head.style.setProperty('--header-inset', inset + 'px');
+        previous = inset;
+      }
+    }
+    alignHeader();
+    const observer = new ResizeObserver(alignHeader);
+    observer.observe(panel);
+    observer.observe(head);
+    observer.observe(document.body);
+    window.addEventListener('scroll', alignHeader, { passive: true });
+    viewport?.addEventListener('scroll', alignHeader);
+    viewport?.addEventListener('resize', alignHeader);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', alignHeader);
+      viewport?.removeEventListener('scroll', alignHeader);
+      viewport?.removeEventListener('resize', alignHeader);
+    };
+  }, []);
+  return (
+    <div
+      ref={ref}
+      className={('scroller ' + className).trim()}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function SearchBox({ q, setQ, auto = false }) {
   return (
     <div
@@ -191,6 +235,14 @@ export function SearchBox({ q, setQ, auto = false }) {
       <input
         aria-label="Поиск банка"
         placeholder="Найти банк"
+        inputMode="search"
+        autoCapitalize="none"
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+        }}
         value={q}
         autoFocus={auto}
         onChange={(e) => setQ(e.target.value)}
@@ -378,7 +430,7 @@ export function Ranking({
         </h2>
         <SearchBox q={q} setQ={setQ} />
       </div>
-      <div className="scroller bankscroll">
+      <TableScroll className="bankscroll" label={title}>
         <table>
           <thead>
             <tr>
@@ -442,7 +494,7 @@ export function Ranking({
             ))}
           </tbody>
         </table>
-      </div>
+      </TableScroll>
       {!visible.length && <Empty>Нет совпадений. Попробуйте другое название.</Empty>}
       {visible.length > 8 && (
         <button className="showall" onClick={() => setLimit(limit === 8 ? 50 : 8)}>
@@ -529,13 +581,7 @@ export function About() {
     <div className="details">
       <div className="notebox">
         <Database />
-        <div>
-          <b>Снимок отчётности на {date(last)}</b>
-          <p>
-            На каждую дату используются данные отдельного листа отчётности. Скачанная копия сохраняет данные
-            на момент сборки.
-          </p>
-        </div>
+        <p>Данные обновляются автоматически каждый месяц после публикации нового отчёта Нацбанка.</p>
       </div>
       <h3>Источник данных</h3>
       <a className="out" href={source} target="_blank" rel="noreferrer">
@@ -548,27 +594,12 @@ export function About() {
         Независимый аналитический проект. В основе лежит сводная таблица финансовых показателей банков
         второго уровня Казахстана.
       </p>
-      <p className="note">
-        Исходная книга · {file} · Лист «БВУ»
-        <br />
-        Версия {version}
-      </p>
+      <p className="note">Версия {appVersion}</p>
       {latestSource && (
         <a className="out" href={latestSource} target="_blank" rel="noreferrer">
-          Последняя загруженная книга Нацбанка <ExternalLink size={15} />
+          Последний отчёт Нацбанка <ExternalLink size={15} />
         </a>
       )}
-      <div className="counts">
-        <div>
-          <b>{ids.length}</b>банка в истории
-        </div>
-        <div>
-          <b>{dates.length}</b>отчётных дат
-        </div>
-        <div>
-          <b>{fmt(rows.flat().length, 0)}</b>строки
-        </div>
-      </div>
       <div className="disclaimer">
         <h3>Ограничение ответственности</h3>
         <p>{disclaimer}</p>
@@ -580,9 +611,9 @@ export function About() {
         капитал» доступна прибыль за отдельный месяц.
       </p>
       <p>
-        История с {date(0, 'num')} по {date(last, 'num')}. Банки сопоставлены по полю lastname. Используем
-        краткие названия для навигации. В расчётах рынка участвуют строки с показателями. Пропуски не
-        заменяем нулями. При неполном охвате сумма относится к банкам с доступными значениями.
+        Банки сопоставлены по полю lastname. Используем краткие названия для навигации. В расчётах рынка
+        участвуют строки с показателями. Пропуски не заменяем нулями. При неполном охвате сумма относится к
+        банкам с доступными значениями.
       </p>
       <p>
         Остатки складываются только на одну дату. Показатели NPL, ROA и ROE считаются по суммам на

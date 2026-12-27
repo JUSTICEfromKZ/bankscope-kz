@@ -30,7 +30,7 @@ const credits = ['@fontsource-variable/inter', 'react', 'react-dom', 'scheduler'
 mkdirSync('dist', { recursive: true });
 write(
   'dist/index.html',
-  '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>BankScope KZ · Банки Казахстана</title><meta name="theme-color" content="#295fe7"><link rel="icon" href="data:,"><style>' +
+  '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>BankScope KZ · Банки Казахстана</title><meta name="theme-color" content="#295fe7"><link rel="icon" href="data:,"><style>' +
     fonts +
     read('src/style.css', 'utf8') +
     '</style></head><body><div id="root"></div><script>' +

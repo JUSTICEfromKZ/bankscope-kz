@@ -4,6 +4,7 @@ const data =
     ? JSON.parse(strFromU8(gunzipSync(Uint8Array.from(atob(__SNAPSHOT__), (c) => c.charCodeAt(0)))))
     : globalThis.testSnapshot;
 export const { file, version, headers, months } = data;
+export const appVersion = '1.0';
 export const dates = Object.keys(months).sort(),
   last = dates.length - 1;
 export const rows = dates.map((d) => months[d]);
