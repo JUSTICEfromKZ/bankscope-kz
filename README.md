@@ -2,6 +2,10 @@
 
 **[Открыть отчёт](https://justicefromkz.github.io/bankscope-kz/)** · [Журнал обновлений](https://github.com/JUSTICEfromKZ/bankscope-kz/actions/workflows/refresh.yml)
 
+[English guide](docs/usage.md) · [Как внести вклад / Contributing](CONTRIBUTING.md)
+
+BankScope KZ is an offline dashboard for exploring Kazakhstan’s banking sector. Analysts, researchers and developers can compare banks, trace figures to source reports and export time series to CSV or Excel. The September 2005–November 2026 archive contains 7,953 bank observations across 255 monthly reporting dates. [Reproduce the market NPL 90+ series in Python](examples/npl90.py).
+
 Автор проекта — Nurzhakip Adilet.
 
 Интерактивная аналитика банков второго уровня Казахстана. Рынок, профили отдельных банков, сравнение кредитных портфелей и конструктор отчёта с экспортом в Excel и CSV.
@@ -34,6 +38,18 @@
 - `scripts/test.mjs` проверяет контрольные показатели на 01.11.2026, смены форм, охват, доходность, структуру строк и непрерывность всей истории, включая добавленные месяцы.
 - Накопленный результат на 1 января относится к предыдущему году. ROE и ROA рассчитываются по банкам с полной 12-месячной прибылью и положительной базой на 13 датах. Для NPL 90+ обе суммы берутся по одинаковым банкам. Пропуски исключаются из расчёта.
 - Объёмы выводятся с округлением. Изменения долей представлены в процентных пунктах. Рост от нулевой или отрицательной базы не рассчитывается.
+
+## Как использовать данные в своём проекте
+
+[Пример на Python](examples/npl90.py) выгружает долю кредитов с просрочкой свыше 90 дней по рынку за каждый месяц. Для запуска из корня репозитория достаточно Python 3 и файла `src/snapshot.json`. Интернет и установка пакетов не нужны.
+
+```sh
+python3 examples/npl90.py > npl90.csv
+```
+
+На 1 ноября 2026 года данные есть у 23 банков. У 22 из них заполнены и сумма просрочки, и портфель. Если взять портфель всех 23 банков, получится заниженная доля. Для сопоставимой группы результат равен **3,9710 %**. В CSV сохранены оба счётчика банков, пропуски остаются пустыми, нулевые значения сохраняются.
+
+[Описание полей и расчёта на английском](docs/usage.md) · [Сообщить об ошибке в данных](https://github.com/JUSTICEfromKZ/bankscope-kz/issues/new)
 
 ## Сборка
 
