@@ -86,3 +86,9 @@ python3 scripts/test_refresh.py
 ## Ограничение ответственности
 
 Независимый информационный проект. Автор не гарантирует точность, полноту и актуальность данных. В пределах, допускаемых применимым законодательством, автор не несёт ответственности за ошибки в данных и расчётах или за последствия решений, принятых на их основе. Сверяйте показатели с оригинальными публикациями Национального Банка Казахстана.
+
+## Лицензия / License
+
+Авторский код и документация BankScope KZ распространяются по [лицензии MIT](LICENSE). Лицензия не распространяется на исходные публикации Национального Банка Казахстана, содержащиеся в них данные и их копии в `src/snapshot.json` и `dist/index.html`. Сторонние библиотеки, шрифты и другие материалы сохраняют собственные лицензии.
+
+The [MIT License](LICENSE) covers BankScope KZ’s original code and documentation. It excludes National Bank of Kazakhstan publications, their data and copies of those data in `src/snapshot.json` and `dist/index.html`. Third-party libraries, fonts and other materials retain their own licenses.
